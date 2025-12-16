@@ -9,12 +9,16 @@ class Student extends Authenticatable
 {
     use Notifiable;
 
+    protected $primaryKey = 'voter_id';
+
+
     protected $fillable = [
         'lrn',
         'name',
         'grade',
         'section',
         'password',
+        'plain_password',
     ];
 
     protected $hidden = [

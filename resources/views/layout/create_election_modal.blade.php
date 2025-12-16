@@ -1,43 +1,62 @@
-<div class="modal fade" id="createElectionModal" tabindex="-1" aria-labelledby="createElectionModalLabel" aria-hidden="true">
+<!-- Create Election Modal -->
+<div class="modal fade" id="createElectionModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <form action="{{ route('admin.elections.store') }}" method="POST">
         @csrf
-        <!-- Modal Header -->
-        <div class="modal-header">
-          <h5 class="modal-title" id="createElectionModalLabel">Create Election</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title">Create Election</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
 
-        <!-- Modal Body -->
+        <div class="alert alert-warning m-3">
+            <strong>Guide:</strong> 
+            <ul class="mb-0">
+                <li>Start Date/Time must be in the future.</li>
+                <li>End Date/Time must be after the Start Date/Time.</li>
+                <li>Ensure the election duration is correct before saving.</li>
+            </ul>
+        </div>
+
+
         <div class="modal-body">
+          <!-- Election Title -->
           <div class="mb-3">
-            <label for="electionTitle" class="form-label">Election Title</label>
-            <input type="text" class="form-control" id="electionTitle" name="title" placeholder="Enter Election title" required>
+            <label class="form-label text-">Election Title</label>
+            <input type="text" name="title" class="form-control" value="{{ old('title') }}" required>
           </div>
-          <div class="mb-3">
-            <label for="startDate" class="form-label">Start Date</label>
-            <input type="date" class="form-control" id="startDate" name="start_date" required>
+
+          <!-- Start Date & Time -->
+          <div class="row mb-3">
+            <div class="col">
+              <label class="form-label">Start Date</label>
+              <input type="date" name="start_date" class="form-control" value="{{ old('start_date') }}" required>
+            </div>
+            <div class="col">
+              <label class="form-label">Start Time</label>
+              <input type="time" name="start_time" class="form-control" value="{{ old('start_time') }}" required>
+            </div>
           </div>
-          <div class="mb-3">
-            <label for="endDate" class="form-label">End Date</label>
-            <input type="date" class="form-control" id="endDate" name="end_date" required>
-          </div>
-          <div class="mb-3">
-            <label for="status" class="form-label">Status</label>
-            <select name="status" id="status" class="form-select" required>
-              <option value="Upcoming">Upcoming</option>
-              <option value="Ungoing">Ongoing</option>
-              <option value="Uompleted">Completed</option>
-            </select>
+
+          <!-- End Date & Time -->
+          <div class="row mb-3">
+            <div class="col">
+              <label class="form-label">End Date</label>
+              <input type="date" name="end_date" class="form-control" value="{{ old('end_date') }}" required>
+            </div>
+            <div class="col">
+              <label class="form-label">End Time</label>
+              <input type="time" name="end_time" class="form-control" value="{{ old('end_time') }}" required>
+            </div>
           </div>
         </div>
 
-        <!-- Modal Footer -->
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
           <button type="submit" class="btn btn-primary">Create Election</button>
         </div>
+
       </form>
     </div>
   </div>

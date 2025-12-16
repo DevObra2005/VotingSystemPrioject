@@ -12,12 +12,15 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('students', function (Blueprint $table) {
-            $table->id();
+           $table->id('voter_id');
             $table->string('lrn')->unique();
             $table->string('name');
-            $table->string('password');
             $table->string('grade');
             $table->string('section');
+            $table->string('password');
+            $table->string('plain_password')->nullable();
+            $table->boolean('is_voted')->default(0);
+            $table->rememberToken();
             $table->timestamps();
         });
     }

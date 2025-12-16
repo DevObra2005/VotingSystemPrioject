@@ -5,15 +5,17 @@ namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Models\Election;  // IMPORTANT
+use App\Models\Vote;      // IMPORTANT
 
 class AuthController extends Controller
 {
     public function showLoginForm()
     {
-        return view('student.login'); // student login page
+        return view('student.login'); 
     }
 
-    public function login(Request $request)
+   public function login(Request $request)
     {
         $credentials = $request->validate([
             'lrn' => ['required'],
@@ -21,14 +23,36 @@ class AuthController extends Controller
         ]);
 
         if (Auth::guard('student')->attempt($credentials)) {
+
+            $student = Auth::guard('student')->user();
+
+            // 🔵 Get all ongoing elections
+            $ongoingElections = Election::where('status', 'ongoing')->get();
+
+            if ($ongoingElections->isNotEmpty()) {
+                
+                $hasVoted = Vote::where('voter_id', $student->voter_id)
+                                ->whereIn('election_id', $ongoingElections->pluck('election_id'))
+                                ->exists();
+
+                if ($hasVoted) {
+                    Auth::guard('student')->logout();
+
+                    return redirect()->route('student.login')
+                        ->with('error', 'You have already voted in an ongoing election. Please wait until it ends.');
+                }
+            }
+
+            // 🔵 Allow login if student has not voted in any ongoing election
             $request->session()->regenerate();
-            return redirect()->route('student.dashboard');
+            return redirect()->route('student.dashboard')
+                            ->with('successTimer', 'Logged in successfully.');
         }
 
-        return back()->withErrors([
-            'password' => 'The provided credentials do not match our records.',
-        ]);
+        return back()->with('error', 'Invalid credentials. Please try again.');
     }
+
+
 
     public function logout(Request $request)
     {

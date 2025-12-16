@@ -8,10 +8,6 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
 
   <style>
-    body {
-   
-    }
-
     /* Sidebar */
     .sidebar {
       width: 250px;
@@ -57,17 +53,16 @@
       color: white;
     }
 
-    /* Main content layout only (no background override) */
     .main-content {
       margin-left: 250px;
       padding: 30px;
-      transition: margin-left 0.3s ease;
+      transition: margin-left 0.3s ease, background-color 0.3s ease;
     }
-    
-     .card-blue {
-    background-color: #007bff;
-    color: #fff;
-    border-radius: 10px;
+
+    .card-blue {
+      background-color: #007bff;
+      color: #fff;
+      border-radius: 10px;
     }
 
     .card-green {
@@ -119,7 +114,88 @@
         z-index: 1100;
       }
     }
- 
+
+    /* ===== DARK MODE STYLES ===== */
+    body.dark-mode {
+      background-color: #000000ff;
+      color: #e0e0e0;
+    }
+
+    body.dark-mode .sidebar {
+      background-color: #000000ff;
+      border-right: 1px solid #333;
+    }
+
+    body.dark-mode .sidebar-top {
+      background-color: #0a2b70;
+      color: #fff;
+    }
+
+    body.dark-mode .nav-link {
+      color: #ccc;
+    }
+
+    body.dark-mode .nav-link:hover,
+    body.dark-mode .nav-link.active {
+      background-color: #0737a1;
+      color: #fff;
+    }
+
+    body.dark-mode .main-content {
+      background-color: #000000ff;
+      color: #e0e0e0;
+    }
+
+    body.dark-mode .btn-secondary {
+      background-color: #444;
+      color: #fff;
+      border: 1px solid #555;
+    }
+
+    body.dark-mode .btn-danger {
+      background-color: #b33;
+      border-color: #900;
+    }
+    /* Dark mode table */
+    body.dark-mode th,
+    body.dark-mode td {
+        color: #000000ff;
+        border-color: #333;
+    }
+
+    body.dark-mode .table-striped tbody tr:nth-of-type(odd) {
+        background-color: #2a2a2a; /* striped rows for dark mode */
+    }
+
+    body.dark-mode .table-hover tbody tr:hover {
+        background-color: #3b3b3b; /* hover row color */
+    }
+
+    body.dark-mode .table thead th {
+        background-color: #0a2b70; 
+        color: #fff;
+        border-color: #0737a1;
+    }
+    /* Modal Dark Mode */
+    body.dark-mode .modal-content {
+        background-color: #464444ff;
+        color: #e0e0e0;
+    }
+
+    body.dark-mode .modal-header,
+    body.dark-mode .modal-body,
+    body.dark-mode .modal-footer {
+        color: #e0e0e0;
+    }
+
+    body.dark-mode .modal .text-muted {
+        color: #aaa !important; 
+    }
+
+    body.dark-mode .modal .btn-close {
+        filter: invert(1); 
+    }
+
 
   </style>
 </head>
@@ -140,14 +216,20 @@
     <nav class="nav flex-column mt-3 px-3">
       <a class="nav-link" href="{{ route('admin.dashboard') }}"><i class="bi bi-grid-fill"></i> Dashboard</a>
       <a class="nav-link" href="{{route('admin.elections')}}"><i class="bi bi-check2-circle"></i> Elections</a>
-      <a class="nav-link" href="{{route('admin.candidates')}}"><i class="bi bi-people-fill"></i> Candidates</a>
       <a class="nav-link" href="{{route('admin.positions')}}"><i class="bi bi-person-badge-fill"></i> Positions</a>
+      <a class="nav-link" href="{{route('admin.candidates')}}"><i class="bi bi-people-fill"></i> Candidates</a>
       <a class="nav-link" href="{{route('admin.voters')}}"><i class="bi bi-person-lines-fill"></i> Voters</a>
       <a class="nav-link" href="{{route('admin.results')}}"><i class="bi bi-bar-chart-fill"></i> Results</a>
-      <a class="nav-link" href="{{route('admin.logs')}}"><i class="bi bi-journal-text"></i> Logs</a>
     </nav>
 
-    <div class="mt-5 px-5">
+    <!-- Dark Mode Toggle -->
+  <div class="mt-2 px-5">
+    <button id="darkModeToggle" class="btn btn-secondary w-100">
+      <i id="darkModeIcon" class="bi bi-moon-fill"></i> <span id="darkModeText">Dark Mode</span>
+    </button>
+  </div>
+
+    <div class="mt-3 px-5">
       <form action="{{ route('admin.logout') }}" method="POST">
         @csrf
         <button type="submit" class="btn btn-danger w-100">
@@ -166,9 +248,49 @@
   <script>
     const sidebar = document.getElementById('sidebar');
     const toggleBtn = document.querySelector('.toggle-btn');
+
+    // Mobile sidebar toggle
     toggleBtn.addEventListener('click', () => {
       sidebar.classList.toggle('show');
     });
+
+    // Dark mode toggle
+    const darkToggle = document.getElementById('darkModeToggle');
+    const darkIcon = document.getElementById('darkModeIcon');
+    const darkText = document.getElementById('darkModeText');
+
+    // Function to update button icon/text based on mode
+    function updateDarkModeButton() {
+      if(document.body.classList.contains('dark-mode')) {
+        darkIcon.className = 'bi bi-sun-fill'; // sun icon
+        darkText.textContent = 'Light Mode';
+      } else {
+        darkIcon.className = 'bi bi-moon-fill'; // moon icon
+        darkText.textContent = 'Dark Mode';
+      }
+    }
+
+    // Toggle dark mode
+    darkToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      updateDarkModeButton();
+
+      // Save preference
+      if(document.body.classList.contains('dark-mode')){
+          localStorage.setItem('darkMode', 'enabled');
+      } else {
+          localStorage.setItem('darkMode', 'disabled');
+      }
+    });
+
+    // Apply saved preference on page load
+    if(localStorage.getItem('darkMode') === 'enabled'){
+        document.body.classList.add('dark-mode');
+    }
+    updateDarkModeButton(); // Update icon on page load
+
+   
   </script>
+
 </body>
 </html>

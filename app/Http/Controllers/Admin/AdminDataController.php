@@ -3,36 +3,25 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\Election;
+use App\Models\Student;
+use Carbon\Carbon;
 
 class AdminDataController extends Controller
 {
-    public function adminDashboard()
-    {
-        // Example dummy data (later this will come from DB)
-        $data = [
-            'totalVoters' => 500,
-            'activeElection' => 1,
-            'completedElection' => 2,
-            'upcoming' => 'SSLG Election 2025'
-        ];
 
-        return view('admin.dashboard', compact('data'));
+   public function adminDashboard()
+    {
+        
+        $elections = Election::all(); 
+        $totalVoters = Student::count();
+        $totalElections = Election::where('status', 'Completed')->count();
+        $activeElections = Election::where('status', 'Ongoing')->count(); 
+        $upcomingElections = Election::where('status', 'Upcoming')->get(); 
+
+
+        return view('admin.dashboard', compact('elections','totalVoters', 'totalElections', 'activeElections','upcomingElections'));
     }
 
-    public function voters()
-    {
-        $data = [
-            'totalVoters' => 1200,
-            'id'=> '2021001',
-            'name' => 'Alyssa Shane Refugia',
-            'grade' => '12',
-            'section' => 'A',
-            'id2'=> '2022001',
-            'name2' => 'Ryzza Sebido',
-            'grade2' => '12',
-            'section2' => 'B',
-        ];
-        return view('admin.voters', compact('data'));
-    }
+
 }

@@ -12,12 +12,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('elections', function (Blueprint $table) {
-            $table->id();
+            $table->id('election_id');
             $table->string('title');
-            $table->date('start_date');
-            $table->date('end_date');
-            $table->string('status');
-            $table->unsignedBigInteger('created_by');
+            $table->dateTime('start_datetime')->nullable();
+            $table->dateTime('end_datetime')->nullable();
+            $table->enum('status', ['Upcoming', 'Ongoing', 'Completed'])->default('Upcoming');
             $table->timestamps();
         });
     }

@@ -52,7 +52,7 @@
     }
 
     .login-left {
-      background: #007bffff;
+      background: #007bff;
       color: #fff;
       display: flex;
       flex-direction: column;
@@ -103,7 +103,40 @@
       border-radius: 3px;
     }
 
-    /* For smaller screens */
+    /* Password eye icon */
+    .password-wrapper {
+      position: relative;
+    }
+    .password-wrapper i {
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: gray;
+    }
+
+    /* Button loading */
+    .btn-loading {
+      pointer-events: none;
+      opacity: 0.8;
+    }
+
+    /* Shake animation */
+    .shake {
+      animation: shake 0.3s ease-in-out;
+    }
+
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+      100% { transform: translateX(0); }
+    }
+
+    /* Mobile Responsive */
     @media (max-width: 767px) {
       .login-card {
         flex-direction: column;
@@ -124,7 +157,6 @@
         width: 120px;
         height: 120px;
         object-fit: contain;
-        margin-bottom: 10px;
       }
 
       .mobile-header h3 {
@@ -140,42 +172,29 @@
 </head>
 <body>
 
-  <div class="login-card mx-5">
+  <div class="login-card mx-5 @if(session('error') || $errors->any()) shake @endif">
 
-    <!-- Left section (visible on large screens) -->
-    <div class="login-left d-none d-md-flex flex-column justify-content-center align-items-center">
+    <!-- Left section -->
+    <div class="login-left d-none d-md-flex flex-column justify-content-center align-items-center" data-aos="fade-right">
       <img src="{{ asset('images/PEDRO_ORATA_NHS_LOGO.png') }}" alt="School Logo">
       <h3>Pedro T. Orata NHS</h3>
       <p class="text-white-50">Automated Student Council Voting System</p>
     </div>
 
     <!-- Right section -->
-    <div class="login-right">
-      
-      <!-- Mobile Header (visible only on small screens) -->
-      <div class="mobile-header d-md-none mb-0">
+    <div class="login-right" data-aos="fade-left">
+
+      <div class="mobile-header d-md-none">
         <img src="{{ asset('images/PEDRO_ORATA_NHS_LOGO.png') }}" alt="School Logo">
       </div>
 
       <h2 class="fw-bold mb-2 text-center text-md-start">Welcome Students!</h2>
       <p class="text-muted mb-4 text-center text-md-start">Login to your student account</p>
 
-      <!-- Display Errors -->
-      @if ($errors->any())
-        <div class="alert alert-danger py-2">{{ $errors->first() }}</div>
-      @endif
-
-      <!-- Display Success Message -->
-      @if (session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-          {{ session('success') }}
-          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-      @endif
-
       <!-- Login Form -->
-      <form action="{{ route('student.login.submit') }}" method="POST" class="mt-3">
+      <form action="{{ route('student.login.submit') }}" method="POST" id="loginForm">
         @csrf
+
         <div class="mb-3">
           <label for="lrn" class="form-label fw-semibold">Learner Reference Number (LRN)</label>
           <input type="text" class="form-control" id="lrn" name="lrn" placeholder="Enter your LRN" required>
@@ -183,20 +202,57 @@
 
         <div class="mb-3">
           <label for="password" class="form-label fw-semibold">Password</label>
-          <input type="password" class="form-control" id="password" name="password" placeholder="Enter your password" required>
+
+          <div class="password-wrapper">
+            <input type="password" class="form-control" id="password" name="password" placeholder="Enter your password" required>
+            <i class="bi bi-eye-fill" id="togglePassword"></i>
+          </div>
         </div>
 
-        <button type="submit" class="btn btn-primary w-100">Login</button>
+        <button type="submit" class="btn btn-primary w-100" id="loginBtn">
+          <span id="btnText">Login</span>
+          <span id="btnSpinner" class="spinner-border spinner-border-sm ms-2 d-none"></span>
+        </button>
       </form>
 
       <div class="mt-4 text-center">
-        <a href="{{ url('/') }}" class="text-decoration-none text-primary fw-semibold">
-          ← Back to Landing Page
-        </a>
+        <a href="{{ url('/') }}" class="text-decoration-none text-primary fw-semibold">← Back to Landing Page</a>
       </div>
     </div>
   </div>
 
+  @include('layout.alert')
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+  <!-- AOS -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+
+  <script>
+    AOS.init({ duration: 1000, easing: 'ease-in-out', once: true });
+
+    // Show/Hide password
+    document.getElementById('togglePassword').addEventListener('click', function() {
+      let pass = document.getElementById('password');
+      if (pass.type === "password") {
+        pass.type = "text";
+        this.classList.replace("bi-eye-fill", "bi-eye-slash-fill");
+      } else {
+        pass.type = "password";
+        this.classList.replace("bi-eye-slash-fill", "bi-eye-fill");
+      }
+    });
+
+    // Loading animation
+    document.getElementById("loginForm").addEventListener("submit", function() {
+      const btn = document.getElementById("loginBtn");
+      document.getElementById("btnText").classList.add("d-none");
+      document.getElementById("btnSpinner").classList.remove("d-none");
+      btn.classList.add("btn-loading");
+    });
+  </script>
+
 </body>
 </html>

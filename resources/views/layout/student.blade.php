@@ -40,9 +40,6 @@
                     <a href="{{route('student.dashboard')}}" class="nav-link me-3">Dashboard</a>
                 </li>
                 <li><hr class="dropdown-divider"></li>
-                <li class="nav-item">
-                    <a href="{{route('student.voting_history')}}" class="nav-link me-3">Voting History</a>
-                </li>
                 <li><hr class="dropdown-divider"></li>
                 <li class="nav-item">
                     <a href="{{route('student.profile')}}" class="nav-link me-3">Profile</a>

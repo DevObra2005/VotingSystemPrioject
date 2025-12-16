@@ -19,12 +19,10 @@ class AuthController extends Controller
 
          if (Auth::guard('admin')->attempt($credentials)) {
             $request->session()->regenerate();
-            return redirect()->route('admin.dashboard');
+            return redirect()->route('admin.dashboard')->with('successTimer', 'Logged in successfully.');
         }
 
-        return back()->withErrors([
-            'email' => 'The provided credentials do not match our records.',
-        ]);
+        return redirect()->back()->with('error', 'Invalid credentials. Please try again.');
     }
 
     public function logout(Request $request)
